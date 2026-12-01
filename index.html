@@ -445,6 +445,21 @@ section.go-l{animation:inL .22s ease-out}
 #gd .gok{color:var(--in);font-weight:600}
 #gd.min .gb,#gd.min .gdots,#gd.min .gact{display:none}
 
+#mdl{position:fixed;inset:0;z-index:58;background:rgba(10,14,20,.45);display:flex;align-items:flex-end;justify-content:center}
+#mdl[hidden]{display:none}
+#mdl .sheet{background:var(--card);color:var(--ink);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));font-size:15px;line-height:1.4}
+@media (min-width:701px){#mdl{align-items:center}#mdl .sheet{border-radius:20px}}
+#mdl h4{margin:0 0 10px;font-size:17px}
+#mdl p{margin:0 0 10px}
+#mdl .ch{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+#mdl .ch button{text-align:left;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+#mdl .ch button b{display:block}
+#mdl .ch button span{font-size:13px;opacity:.75}
+#mdl .ch button.rec{border-color:var(--acc)}
+#mdl textarea{width:100%;min-height:96px;font:inherit;font-size:13px;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink)}
+#mdl .warn{margin:10px 0;padding:10px 12px;border-radius:12px;border:1px solid #f59e0b;background:rgba(245,158,11,.14);font-size:14px}
+#mdl .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
 #ios{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
 #ios[hidden]{display:none}
 #ios .sh{background:var(--card);color:var(--ink);width:min(560px,100%);max-height:92%;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));font-size:15px;line-height:1.4}
@@ -534,9 +549,10 @@ body:has(#ios:not([hidden])) #gd{display:none!important}
 <section id="tab-set" class="set noprint" hidden>
   <p class="hint" id="accNow" hidden style="margin:0 0 10px"></p>
   <details class="card cset" data-k="acc"><summary><span class="si" style="--c:#8b5cf6"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="st"><b>Conti</b><small>Più conti indipendenti</small></span></summary>
-    <p class="hint" style="margin:0 0 10px">Ogni conto è come un'app usata da zero: ha i suoi movimenti, portafogli, categorie e budget. Nel foglio Google collegato ogni conto usa una scheda a parte («Movimenti - Nome») dello stesso file; serve il codice del foglio aggiornato (Collegamento → copia il codice, poi ripubblica). Con due o più conti compare un menu a tendina accanto a «Filtri». Tocca l'icona per cambiarla, il nome per usare quel conto.</p>
+    <p class="hint" style="margin:0 0 10px">Ogni conto è come un'app usata da zero: ha i suoi movimenti, portafogli, categorie e budget. Quando crei un conto scegli se dargli un foglio Google tutto suo (consigliato, così lo puoi condividere da solo) oppure metterlo nello stesso foglio di un altro conto (una scheda «Movimenti - Nome»). L'elenco dei conti si salva nel foglio del conto principale, così un dispositivo nuovo li ritrova. Con due o più conti compare un menu a tendina accanto a «Filtri». Tocca l'icona per cambiarla, il nome per usare quel conto.</p>
     <div class="chips" id="accList"></div>
     <form class="inline" id="accForm"><input placeholder="Nuovo conto"><button class="ghost">Aggiungi</button></form>
+    <div class="row" style="margin-top:10px"><button type="button" class="ghost" id="accShare">📤 Condividi questo conto</button><button type="button" class="ghost" id="accImport">📥 Importa conto da codice</button></div>
   </details>
   <details class="card cset" data-k="cat"><summary><span class="si" style="--c:#f59e0b"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg></span><span class="st"><b>Categorie e icone</b><small>Icone e colori delle voci</small></span></summary>
     <p class="hint" style="margin:0 0 10px">Tocca l'icona accanto al nome per sceglierne un'altra (oltre 90 disponibili, oppure incolla la tua emoji). Le icone compaiono nella schermata «Nuovo movimento», nei movimenti e nel rendiconto.</p>
@@ -594,12 +610,12 @@ body:has(#ios:not([hidden])) #gd{display:none!important}
 </section>
 <div id="ios" hidden role="dialog" aria-label="Istruzioni per iPhone"><div class="sh">
 <h2>Rendi su iPhone</h2>
-<h3>Prima volta: metterla sul telefono</h3>
+<h3>Metterla sulla schermata Home</h3>
 <ol>
-<li>Apri questo indirizzo con <b>Safari</b> (non dentro un'altra app) e con la <b>connessione attiva</b>. Aspetta che la pagina si carichi del tutto.</li>
+<li>Apri questa pagina con <b>Safari</b> (non dentro un'altra app).</li>
 <li>Tocca il tasto <b>Condividi</b> (il quadrato con la freccia in su).</li>
 <li>Scorri e scegli <b>Aggiungi alla schermata Home</b>, poi <b>Aggiungi</b>.</li>
-<li>Da ora apri Rendi dall'<b>icona sulla Home</b>: parte a schermo intero e funziona anche <b>senza connessione</b>. La connessione serve solo la prima volta e per sincronizzare con Google.</li>
+<li>Da ora apri Rendi dall'icona: parte a schermo intero e funziona anche senza connessione.</li>
 </ol>
 <h3>Come funziona in locale</h3>
 <p style="margin:0">Tutte le spese restano <b>solo in questo iPhone</b>, dentro Safari. Nessun account, nessun server.</p>
@@ -653,6 +669,7 @@ body:has(#ios:not([hidden])) #gd{display:none!important}
 <div id="exd" class="noprint" hidden></div>
 <div id="txd" class="noprint" hidden></div>
 <div id="intd" class="noprint" hidden></div>
+<div id="mdl" class="noprint" hidden></div>
 <div id="toast" hidden></div>
 
 <script>
@@ -756,7 +773,7 @@ function initWiz(){
   $('#wzCopy').addEventListener('click',async()=>{const t=wzToken(),ok=await copyText(GS_CODE.replace("'cambia-questa-parola'","'"+t+"'"));toast(ok?'Codice copiato: incollalo in Apps Script':'Copia non riuscita: tieni premuto e copia a mano')});
 }
 let S;
-const APP_VER='2026-10-13 · mark 78';
+const APP_VER='2026-10-13 · mark 79';
 /* ---------- conti: ogni conto è come un'app a sé (movimenti, portafogli, categorie, budget, foglio Google) ----------
    S.data[nome] contiene i dati del conto; i campi PERACC di S puntano ai dati del conto attivo. */
 const PERACC=['tx','cats','icons','cols','icats','wals','wico','wcol','bud','sync','sty','lastWal','rep'];
@@ -804,7 +821,7 @@ function load(){
   if(j&&j.data&&Array.isArray(j.accs)&&j.accs.filter(a=>j.data[a]).length){
     S=Object.assign({v:3,accs:[],curAcc:'',accIco:{},accCol:{},data:{}},j);S.accs=S.accs.filter(a=>j.data[a]);
   }else S=migrateOld(j);
-  if(!S.accIco)S.accIco={};if(!S.accCol)S.accCol={};
+  if(!S.accIco)S.accIco={};if(!S.accCol)S.accCol={};if(!S.accGone)S.accGone={};
   if(S.home===undefined)S.home=S.accs[0];
   S.accs.forEach((a,i)=>{S.data[a]=normD(S.data[a],i===0&&a===S.accs[0]&&S.home===a?DEF():newData())});
   Object.keys(S.data).forEach(a=>{if(!S.accs.includes(a))delete S.data[a]});
@@ -1083,7 +1100,7 @@ function accRender(){
   }
   const l=$('#accList');
   if(l)l.innerHTML=S.accs.map(a=>'<span class="chip"><button data-act="accico" data-n="'+esc(a)+'" title="Cambia icona e colore"'+(S.accCol[a]?' style="background:'+tint(S.accCol[a],.35)+';border-radius:50%"':'')+'>'+esc(accIcon(a))+'</button>'+
-    '<button class="cn" data-act="accsel" data-n="'+esc(a)+'" title="Usa questo conto">'+esc(a)+(a===S.curAcc?' ✓':'')+'</button><button data-act="accren" data-n="'+esc(a)+'" title="Rinomina">✎</button>'+(S.accs.length>1?'<button data-act="accdel" data-n="'+esc(a)+'" title="Elimina">✕</button>':'')+'</span>').join('');
+    '<button class="cn" data-act="accsel" data-n="'+esc(a)+'" title="Usa questo conto">'+esc(a)+(a===S.curAcc?' ✓':'')+(S.data[a].sync&&S.data[a].sync.restored&&!S.data[a].sync.url?' ⚠':'')+'</button><button data-act="accren" data-n="'+esc(a)+'" title="Rinomina">✎</button>'+(S.accs.length>1?'<button data-act="accdel" data-n="'+esc(a)+'" title="Elimina">✕</button>':'')+'</span>').join('');
   const n=$('#accNow');if(n){n.hidden=S.accs.length<2;n.textContent='Conto attivo: '+accIcon(S.curAcc)+' '+S.curAcc+'. Le impostazioni qui sotto riguardano solo questo conto.'}
 }
 function accPlace(){
@@ -1110,17 +1127,122 @@ function accName(raw,except){
 }
 function accAdd(raw){
   const n=accName(raw);if(!n)return;
-  writeBack();S.data[n]=newData();S.accs.push(n);
-  const hs=S.data[S.home]&&S.data[S.home].sync;
-  if(hs&&hs.url){Object.assign(S.data[n].sync,{url:hs.url,token:hs.token,auto:hs.auto!==false,tab:n})}else S.data[n].sync.tab=n;
+  writeBack();S.data[n]=newData();S.accs.push(n);delete S.accGone[n];
+  S.data[n].sync.tab='';
   switchAcc(n);
-  toast('Conto «'+n+'» creato: è vuoto, come un\'app nuova'+(S.sync.url?' (scheda «Movimenti - '+n+'» nello stesso foglio Google)':''));
-  pickEmoji(n,()=>renderAll(),'acc');
+  accChoose(n);
+}
+/* ---------- Mk 79: foglio proprio per conto, elenco dei conti nel foglio, condividi / importa conto ---------- */
+const APP_LINK='https://paleletribu.github.io/Rendi_onLine/';
+const ACC_ID='cfg-accs';
+const metaAcc=()=>S.home&&S.data[S.home]?S.home:S.accs[0];
+const b64e=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=t=>decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/'))));
+const appLink=()=>{try{if(/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent|localhost|127\.0\.0\.1/.test(location.host))return location.href.split('#')[0].split('?')[0]}catch(e){}return APP_LINK};
+let MDLH=null;
+function mdlOpen(html,h){const m=$('#mdl');m.innerHTML='<div class="sheet">'+html+'</div>';MDLH=h||null;m.hidden=false}
+function mdlClose(){const m=$('#mdl');if(m){m.hidden=true;m.innerHTML=''}MDLH=null}
+function accOpenLink(){
+  showTab('set');
+  document.querySelectorAll('#tab-set details.cset').forEach(d=>{if(d.dataset.k==='col')d.open=true});
+  const g=$('#gdStart');
+  setTimeout(()=>{if(g)g.click();else{const u=$('#sUrl');if(u){u.scrollIntoView({block:'center'});u.focus()}}},200);
+}
+function accChoose(n){
+  const m=metaAcc(),ms=S.data[m]&&S.data[m].sync,can=m!==n&&ms&&urlOk(ms.url);
+  mdlOpen('<h4>Dove salvo il conto «'+esc(n)+'»?</h4><div class="ch">'+
+    '<button data-o="own" class="rec"><b>Foglio Google solo per questo conto (consigliato)</b><span>Ha il suo foglio e la sua parola segreta: lo puoi condividere con altri senza far vedere gli altri conti.</span></button>'+
+    (can?'<button data-o="same"><b>Nello stesso foglio di «'+esc(m)+'»</b><span>Una scheda a parte nello stesso file, subito pronta, senza altri passaggi.</span></button>':'')+
+    '<button data-o="loc"><b>Solo su questo dispositivo</b><span>Nessuna copia su Google: potrai collegarlo più tardi.</span></button></div>',
+  (o)=>{
+    mdlClose();
+    if(o==='own'){S.sync.own=true;persist();toast('Collega il foglio di «'+n+'»: segui la guida in Impostazioni');accOpenLink();return}
+    if(o==='same'){Object.assign(S.sync,{url:ms.url,token:ms.token,auto:ms.auto!==false,tab:n,own:false,tabOk:false});S.accDirty=true;persist();sync(true);toast('Conto «'+n+'» creato nello stesso foglio (scheda «Movimenti - '+n+'»)')}
+    else toast('Conto «'+n+'» creato, solo su questo dispositivo');
+    pickEmoji(n,()=>renderAll(),'acc');
+  });
+}
+function accList(){
+  const m=metaAcc(),ms=S.data[m]&&S.data[m].sync,L=[];
+  if(!ms)return L;
+  S.accs.forEach(a=>{if(a===m)return;const sy=S.data[a].sync;if(!sy||!(urlOk(sy.url)||sy.restored))return;
+    L.push({n:a,i:S.accIco[a]||'',c:S.accCol[a]||'',t:sy.tab||'',u:(sy.restored||sy.url!==ms.url)?1:0})});
+  return L;
+}
+function accUnion(){
+  const L=accList(),have=new Set(L.map(e=>e.n));
+  (S.accR||[]).forEach(e=>{if(!e||!e.n||e.x||have.has(e.n)||S.accs.includes(e.n)||S.accGone[e.n])return;L.push(e);have.add(e.n)});
+  Object.keys(S.accGone).forEach(n=>{if(!have.has(n)&&!S.accs.includes(n)){L.push({n,x:1});have.add(n)}});
+  return L.sort((a,b)=>a.n<b.n?-1:1);
+}
+const accKey=L=>JSON.stringify(L.slice().sort((a,b)=>a.n<b.n?-1:1).map(e=>[e.n,e.x?1:0,e.t||'',e.u||0]));
+function accRow(){return{id:ACC_ID,date:'2000-01-01',amount:0,cat:'__cfg__',wal:'',note:JSON.stringify(accUnion()),updatedAt:Date.now(),deleted:0}}
+function accsFromRows(rows){
+  const m=metaAcc();if(S.curAcc!==m)return;
+  const c=rows.find(r=>r.id===ACC_ID);let R=[];
+  if(c){try{R=JSON.parse(c.note)}catch(e){R=[]}if(!Array.isArray(R))R=[]}
+  S.accR=R.filter(e=>e&&e.n);
+  const ms=S.data[m].sync,madeSame=[],madeOwn=[];
+  S.accR.forEach(e=>{
+    if(e.x||S.accs.includes(e.n)||S.accGone[e.n])return;
+    const d=newData();
+    if(!e.u&&urlOk(ms.url))d.sync={url:ms.url,token:ms.token,auto:ms.auto!==false,last:0,err:'',tab:e.t||e.n,own:false,tabOk:false};
+    else d.sync={url:'',token:'',auto:true,last:0,err:'',tab:'',own:true,restored:true};
+    S.data[e.n]=d;S.accs.push(e.n);if(e.i)S.accIco[e.n]=e.i;if(e.c)S.accCol[e.n]=e.c;
+    (d.sync.restored?madeOwn:madeSame).push(e.n);
+  });
+  if(madeSame.length||madeOwn.length){
+    toast('Conti ritrovati nel foglio: '+madeSame.concat(madeOwn).join(', ')+(madeOwn.length?'. Per «'+madeOwn.join('», «')+'» serve il codice di condivisione (Impostazioni → Conti → Importa conto)':''));
+  }
+  if(accKey(accUnion())!==accKey(S.accR))S.accDirty=true;
+}
+function accShare(){
+  const a=S.curAcc,sy=S.sync;
+  if(!urlOk(sy.url)||!tokOk(sy.token)){
+    mdlOpen('<h4>Condividi il conto «'+esc(a)+'»</h4><p>Questo conto non è ancora collegato a un foglio Google. Collegalo prima: poi potrai mandare il codice a chi vuoi.</p><div class="row"><button class="primary" data-o="go">Collega ora</button><button class="ghost" data-o="x">Chiudi</button></div>',
+      o=>{mdlClose();if(o==='go')accOpenLink()});return;
+  }
+  const mates=S.accs.filter(x=>x!==a&&S.data[x].sync&&S.data[x].sync.url===sy.url);
+  const code='RENDI1.'+b64e(JSON.stringify({n:a,u:sy.url,k:sy.token,t:sy.tab||'',i:S.accIco[a]||'',c:S.accCol[a]||''}));
+  const msg='📒 Ti condivido il conto «'+a+'» su Rendi.\n\n1) Apri l\'app: '+appLink()+'\n   (su iPhone aprila con Safari, poi Condividi → Aggiungi alla schermata Home)\n2) In Impostazioni → Conti tocca «Importa conto da codice» e incolla questo codice:\n\n'+code+'\n\nIl codice contiene la chiave del foglio: non girarlo ad altri.';
+  mdlOpen('<h4>Condividi il conto «'+esc(a)+'»</h4>'+
+    (mates.length?'<div class="warn"><b>Attenzione:</b> questo conto sta nello stesso foglio di «'+mates.map(esc).join('», «')+'». Chi riceve il codice potrebbe vedere anche quelli. Per condividere solo questo conto, spostalo in un foglio suo.</div><div class="row" style="margin:0 0 10px"><button class="ghost" data-o="move">Sposta in un foglio proprio</button></div>':'')+
+    '<p>Manda il messaggio qui sotto. Chi lo riceve apre l\'app e incolla il codice: il conto compare già sincronizzato.</p>'+
+    '<textarea readonly id="shrTxt">'+esc(msg)+'</textarea>'+
+    '<div class="row"><button class="primary" data-o="wa">Invia con WhatsApp</button><button class="ghost" data-o="cm">Copia il messaggio</button><button class="ghost" data-o="cc">Copia solo il codice</button><button class="ghost" data-o="x">Chiudi</button></div>',
+  async o=>{
+    if(o==='wa'){waOpen(msg);return}
+    if(o==='cm'){const ok=await copyText(msg);toast(ok?'Messaggio copiato ✓':'Copia non riuscita: seleziona il testo e copialo a mano');if(!ok){const t=$('#shrTxt');if(t){t.focus();t.select()}}return}
+    if(o==='cc'){const ok=await copyText(code);toast(ok?'Codice copiato ✓':'Copia non riuscita');return}
+    if(o==='move'){mdlClose();S.tx.forEach(t=>{t.dirty=true});Object.assign(S.sync,{url:'',token:'',tab:'',own:true,err:'',tabOk:false});S.accDirty=true;persist();renderAll();toast('Collega ora il nuovo foglio di «'+a+'»: i movimenti ci verranno inviati');accOpenLink();return}
+    mdlClose();
+  });
+}
+function accImportOpen(){
+  mdlOpen('<h4>Importa un conto</h4><p>Incolla qui il messaggio o il codice che hai ricevuto (inizia con RENDI1.).</p><textarea id="impCode" placeholder="RENDI1.…"></textarea><div class="row"><button class="primary" data-o="go">Importa</button><button class="ghost" data-o="x">Annulla</button></div>',
+  o=>{
+    if(o!=='go'){mdlClose();return}
+    const m=($('#impCode').value||'').match(/RENDI1\.([A-Za-z0-9_-]+)/);
+    if(!m){toast('Codice non trovato: deve iniziare con RENDI1.');return}
+    let j;try{j=JSON.parse(b64d(m[1]))}catch(e){toast('Codice non valido');return}
+    if(!j||!urlOk(j.u)||!tokOk(j.k)){toast('Codice non valido');return}
+    const dup=S.accs.find(a=>{const y=S.data[a].sync;return y&&y.url===j.u&&y.token===j.k&&(y.tab||'')===(j.t||'')});
+    if(dup){mdlClose();toast('Questo conto c\'è già: «'+dup+'»');switchAcc(dup);showTab('tx');return}
+    let nm=String(j.n||'Conto condiviso').trim().slice(0,40)||'Conto condiviso',k=2;const base=nm;
+    const ph=S.accs.find(a=>a===nm&&S.data[a].sync&&S.data[a].sync.restored&&!S.data[a].sync.url);
+    if(!ph)while(S.accs.some(a=>a.toLowerCase()===nm.toLowerCase()))nm=base+' ('+(k++)+')';
+    mdlClose();writeBack();
+    const d=ph?S.data[nm]:newData();d.sync={url:j.u,token:j.k,auto:true,last:0,err:'',tab:j.t||'',own:!j.t,tabOk:false};
+    if(!ph){S.data[nm]=d;S.accs.push(nm)}
+    delete S.accGone[nm];if(j.i)S.accIco[nm]=String(j.i);if(j.c)S.accCol[nm]=String(j.c);
+    S.accDirty=true;switchAcc(nm);showTab('tx');
+    toast('Conto «'+nm+'» importato: scarico i movimenti…');
+  });
 }
 function accRename(o){
   const n=accName(prompt('Nuovo nome per il conto "'+o+'"',o),o);if(!n||n===o)return;
   writeBack();
-  S.data[n]=S.data[o];delete S.data[o];S.accs=S.accs.map(a=>a===o?n:a);
+  S.data[n]=S.data[o];delete S.data[o];S.accs=S.accs.map(a=>a===o?n:a);S.accGone[o]=Date.now();delete S.accGone[n];S.accDirty=true;
   ['accIco','accCol'].forEach(m=>{if(S[m][o]){S[m][n]=S[m][o];delete S[m][o]}});
   if(S.curAcc===o)S.curAcc=n;if(S.home===o)S.home=n;
   persist();renderAll();
@@ -1131,7 +1253,7 @@ function accDel(a){
   const n=S.data[a].tx.filter(t=>!t.deleted).length;
   if(!confirm('Elimino il conto "'+a+'" da questo dispositivo?\n\nPerdi i suoi '+n+' movimenti, portafogli, categorie e budget qui. Il suo foglio Google (se collegato) non viene toccato.'))return;
   if(S.curAcc===a)switchAcc(S.accs.find(x=>x!==a));
-  delete S.data[a];S.accs=S.accs.filter(x=>x!==a);delete S.accIco[a];delete S.accCol[a];
+  delete S.data[a];S.accs=S.accs.filter(x=>x!==a);delete S.accIco[a];delete S.accCol[a];S.accGone[a]=Date.now();S.accDirty=true;
   if(S.home===a)S.home=null;
   persist();renderAll();
 }
@@ -1337,6 +1459,7 @@ function initBack(){
     armed=false;
     let did=true;
     if(open('picker'))closePicker();
+    else if(open('mdl'))mdlClose();
     else if(open('exd'))$('#exd').hidden=true;
     else if(open('intd'))$('#intd').hidden=true;
     else if(open('txd'))tdClose();
@@ -2371,6 +2494,7 @@ async function sync(silent){
   syncing=true;updateBadge();const acc=S.curAcc,url=S.sync.url,token=S.sync.token,tab=S.sync.tab||'';
   const sent=new Map(),changes=[];const budSent=S.bud.dirty?S.bud.upd:null;
   if(S.bud.dirty)changes.push(budCfgRow());
+  let accSent=false;if(S.curAcc===metaAcc()&&S.accDirty){changes.push(accRow());accSent=true}
   let styCur=JSON.stringify(styObj()),styPush=null;
   if(styCur!==S.sty.h&&S.sty.h!==''){styPush=Date.now();changes.push(styRow(styCur,styPush))}
   S.tx.forEach(t=>{if(t.dirty){sent.set(t.id,t.updatedAt);changes.push({id:t.id,date:t.date,amount:t.amount,cat:t.cat,wal:t.wal,note:t.note,updatedAt:t.updatedAt,deleted:t.deleted?1:0})}});
@@ -2391,6 +2515,8 @@ async function sync(silent){
     useAcc(acc,()=>{
     if(styPush!=null&&JSON.stringify(styObj())===styCur){S.sty.h=styCur;S.sty.u=styPush}
     else styFromRows(j.rows||[]);
+    if(accSent)S.accDirty=false;
+    accsFromRows(j.rows||[]);
     const rowsIn=budFromRows(j.rows||[]);
     if(budSent!=null&&S.bud.upd===budSent)S.bud.dirty=false;
     merge(rowsIn,sent);ensureLists();
@@ -2554,7 +2680,7 @@ function init(){
     const u=$('#sUrl').value.trim(),t=$('#sTok').value.trim();
     if(!urlOk(u)){toast('Indirizzo non valido: deve iniziare con https://script.google.com/macros/s/ e finire con /exec');return}
     if(!tokOk(t)){toast('Parola segreta non valida (almeno 4 caratteri, senza spazi)');return}
-    S.sync.url=u;S.sync.token=t;S.sync.auto=$('#sAuto').checked;S.sync.err='';S.sync.tabOk=false;
+    S.sync.url=u;S.sync.token=t;S.sync.auto=$('#sAuto').checked;S.sync.err='';S.sync.tabOk=false;delete S.sync.restored;S.accDirty=true;
     persist();updateBadge();sync(false).then(ok=>{if(ok)toast('Collegato e sincronizzato ✓')});
   });
   $('#sAuto').addEventListener('change',()=>{S.sync.auto=$('#sAuto').checked;persist()});
@@ -2570,7 +2696,7 @@ function init(){
   });
   $('#tab-set').addEventListener('click',ev=>{
     const b=ev.target.closest('button[data-act]');if(!b)return;
-    if(b.dataset.act==='accico'){pickEmoji(b.dataset.n,()=>renderAll(),'acc');return}
+    if(b.dataset.act==='accico'){pickEmoji(b.dataset.n,()=>{S.accDirty=true;persist();renderAll()},'acc');return}
     if(b.dataset.act==='accsel'){switchAcc(b.dataset.n);return}
     if(b.dataset.act==='accren'){accRename(b.dataset.n);return}
     if(b.dataset.act==='accdel'){accDel(b.dataset.n);return}
@@ -2597,6 +2723,8 @@ function init(){
     if(v==='__new__'){e.target.value=S.curAcc;const n=prompt('Nome del nuovo conto (parte vuoto, come un\'app nuova)');if(n)accAdd(n);return}
     switchAcc(v);
   });
+  $('#accShare').addEventListener('click',accShare);$('#accImport').addEventListener('click',accImportOpen);
+  $('#mdl').addEventListener('click',e=>{if(e.target===e.currentTarget){mdlClose();return}const b=e.target.closest('[data-o]');if(b&&MDLH)MDLH(b.dataset.o,b)});
   $('#accForm').addEventListener('submit',e=>{e.preventDefault();const i=e.target.querySelector('input');accAdd(i.value);i.value=''});
   window.addEventListener('online',()=>{updateBadge();sync(true)});
   window.addEventListener('offline',updateBadge);
