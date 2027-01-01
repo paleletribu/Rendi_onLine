@@ -593,7 +593,7 @@ body:has(#ios:not([hidden])) #gd{display:none!important}
     <label>Parola segreta (la stessa scritta nel codice del foglio) <input id="sTok" placeholder="cambia-questa-parola"></label>
     <label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="sAuto"> Sincronizza automaticamente</label>
     <div class="row"><button class="primary" id="sSave">Salva e sincronizza</button><button class="ghost" id="sPush">Reinvia tutto al foglio</button><span class="mute" id="sInfo"></span></div>
-    <div class="row" style="margin:10px 0"><button type="button" class="ghost" id="iosOpen">📱 Istruzioni per iPhone</button></div>
+    <div class="row" style="margin:10px 0"><button type="button" class="ghost" id="iosOpen">📱 Istruzioni per iPhone</button> <button type="button" class="ghost" id="updNow">🔄 Aggiorna app</button></div>
     <div class="row" style="margin:10px 0"><button type="button" class="primary" id="gdStart">▶ Guidami passo passo</button><span class="mute">circa 3 minuti, una volta sola</span></div>
     <details id="wiz"><summary>Istruzioni scritte (5 passaggi)</summary>
       <p class="hint" style="margin:8px 0">Così i tuoi dati stanno nel tuo Google Drive e si sincronizzano tra telefono e computer. Google ti chiederà i permessi al passaggio 3. Se preferisci, puoi anche usare l'app solo su questo dispositivo.</p>
@@ -773,7 +773,7 @@ function initWiz(){
   $('#wzCopy').addEventListener('click',async()=>{const t=wzToken(),ok=await copyText(GS_CODE.replace("'cambia-questa-parola'","'"+t+"'"));toast(ok?'Codice copiato: incollalo in Apps Script':'Copia non riuscita: tieni premuto e copia a mano')});
 }
 let S;
-const APP_VER='2026-10-13 · mark 81';
+const APP_VER='2026-10-13 · mark 82';
 /* ---------- conti: ogni conto è come un'app a sé (movimenti, portafogli, categorie, budget, foglio Google) ----------
    S.data[nome] contiene i dati del conto; i campi PERACC di S puntano ai dati del conto attivo. */
 const PERACC=['tx','cats','icons','cols','icats','wals','wico','wcol','bud','sync','sty','lastWal','rep'];
@@ -816,7 +816,7 @@ function migrateOld(j){
 }
 function load(){
   /* aggiornamento del programma: i dati restano; per sicurezza ne tengo una copia di riserva ad ogni nuova versione */
-  try{const raw=localStorage.getItem(KEY);if(raw&&localStorage.getItem(KEY+'.ver')!==APP_VER)localStorage.setItem(KEY+'.bak',raw);localStorage.setItem(KEY+'.ver',APP_VER)}catch(e){}
+  let verNew=false;try{const raw=localStorage.getItem(KEY);if(raw&&localStorage.getItem(KEY+'.ver')!==APP_VER){verNew=true;localStorage.setItem(KEY+'.bak',raw)}localStorage.setItem(KEY+'.ver',APP_VER)}catch(e){}
   let j=null;try{j=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   if(j&&j.data&&Array.isArray(j.accs)&&j.accs.filter(a=>j.data[a]).length){
     S=Object.assign({v:3,accs:[],curAcc:'',accIco:{},accCol:{},data:{}},j);S.accs=S.accs.filter(a=>j.data[a]);
@@ -826,6 +826,7 @@ function load(){
   S.accs.forEach((a,i)=>{S.data[a]=normD(S.data[a],i===0&&a===S.accs[0]&&S.home===a?DEF():newData())});
   Object.keys(S.data).forEach(a=>{if(!S.accs.includes(a))delete S.data[a]});
   if(!S.accs.includes(S.curAcc))S.curAcc=S.accs[0];
+  if(verNew)icoRestore();
   bind(S.curAcc);healLink();
 }
 /* ---------- elenco categorie predefinito: icona e colore per voce, i gruppi si riconoscono dal colore ---------- */
@@ -853,7 +854,13 @@ const COLORS=['#ef5350','#ff7043','#ffa726','#ffca28','#9ccc65','#43a047','#26a6
 const WEMOJI=['💶','💵','💳','🏦','👛','💰','🪙','🧾','🏠','⛪','🙏','🕊️','❤️','⭐','🎒','🧰','🚗','🛒','🎁','🎓','📦','🏷️','💼','🤝'];
 const catLabel=n=>'<span class="mini" style="background:'+bgOf(n)+'">'+iconOf(n)+'</span><span class="nm">'+esc(n)+'</span><span class="car">▾</span>';
 let warned=false;
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(packS()))}catch(e){if(!warned){warned=true;toast('Attenzione: il browser non permette di salvare i dati su questo dispositivo')}}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(packS()))}catch(e){if(!warned){warned=true;toast('Attenzione: il browser non permette di salvare i dati su questo dispositivo')}}icoSave()}
+/* icone e colori di conti e portafogli: copia a parte, ripristinata se un aggiornamento li perde */
+const ICK='rendiconto.icons.v1';
+function icoSave(){try{const d={};S.accs.forEach(a=>{const x=S.data[a];if(x)d[a]={wico:x.wico||{},wcol:x.wcol||{}}});localStorage.setItem(ICK,JSON.stringify({accIco:S.accIco||{},accCol:S.accCol||{},d}))}catch(e){}}
+function icoRestore(){try{const b=JSON.parse(localStorage.getItem(ICK)||'null');if(!b)return;
+  ['accIco','accCol'].forEach(m=>{Object.keys(b[m]||{}).forEach(n=>{if(S.accs.includes(n)&&!S[m][n])S[m][n]=b[m][n]})});
+  Object.keys(b.d||{}).forEach(a=>{const x=S.data[a];if(!x)return;['wico','wcol'].forEach(m=>{const o=b.d[a][m]||{};x[m]=x[m]||{};Object.keys(o).forEach(n=>{if((x.wals||[]).includes(n)&&!x[m][n])x[m][n]=o[n]})})})}catch(e){}}
 function save(){persist();scheduleSync();updateBadge()}
 function touch(t){t.updatedAt=Date.now();t.dirty=true;save()}
 
@@ -2615,8 +2622,24 @@ function initSwipe(){
 }
 function renderAll(){accRender();fillSelects();renderTx();renderBudget();if(!$('#tab-rep').hidden)renderReport();renderSettings();updateBadge()}
 
+async function updNow(){
+  const cur=+((/mark (\d+)/.exec(APP_VER)||[])[1]||0);
+  if(!navigator.onLine){toast('Senza rete: non posso cercare aggiornamenti');return}
+  toast('Cerco aggiornamenti…');
+  let t='';try{const r=await fetch(APP_LINK+'index.html?v='+Date.now(),{cache:'no-store'});if(r.ok)t=await r.text()}catch(e){}
+  const m=/APP_VER='[^']*mark (\d+)'/.exec(t);
+  if(!m||!/<\/html>\s*$/i.test(t)){toast('Non riesco a raggiungere gli aggiornamenti, riprova più tardi');return}
+  if(+m[1]<=cur){toast('Hai già l\'ultima versione (Mk '+cur+')');return}
+  try{
+    const sh=window.__rendiShell;
+    if(sh&&sh.put){await sh.put(t)}
+    else{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){};try{const rg=await navigator.serviceWorker.getRegistrations();rg.forEach(x=>x.update())}catch(e){}}
+  }catch(e){}
+  persist();toast('Aggiorno a Mk '+m[1]+'…');setTimeout(()=>location.reload(),700);
+}
 function init(){
   load();
+  {const u=document.getElementById('updNow');if(u)u.addEventListener('click',updNow)}
   try{let _m=isMobile();window.matchMedia('(max-width:700px)').addEventListener('change',()=>{const n=isMobile();if(n!==_m){_m=n;renderTx()}})}catch(e){}
   $('#aDate').value=today();
   $('#rMonth').value=today().slice(0,7);$('#rYear').value=today().slice(0,4);
