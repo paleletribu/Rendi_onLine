@@ -773,7 +773,7 @@ function initWiz(){
   $('#wzCopy').addEventListener('click',async()=>{const t=wzToken(),ok=await copyText(GS_CODE.replace("'cambia-questa-parola'","'"+t+"'"));toast(ok?'Codice copiato: incollalo in Apps Script':'Copia non riuscita: tieni premuto e copia a mano')});
 }
 let S;
-const APP_VER='2026-10-13 · mark 80';
+const APP_VER='2026-10-13 · mark 81';
 /* ---------- conti: ogni conto è come un'app a sé (movimenti, portafogli, categorie, budget, foglio Google) ----------
    S.data[nome] contiene i dati del conto; i campi PERACC di S puntano ai dati del conto attivo. */
 const PERACC=['tx','cats','icons','cols','icats','wals','wico','wcol','bud','sync','sty','lastWal','rep'];
@@ -1775,8 +1775,11 @@ function nativeShare(){const P=window.Capacitor&&window.Capacitor.Plugins;return
 async function nativeSendFile(blob,name,title){
   const P=nativeShare();if(!P)return false;
   const data=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=()=>ko(f.error);f.readAsDataURL(blob)});
-  const w=await P.Filesystem.writeFile({path:name,data,directory:'CACHE'});
-  try{await P.Share.share({title:title||name,files:[w.uri],dialogTitle:'Invia o salva'})}catch(e){if(!/cancel/i.test(String(e&&e.message||e)))throw e}
+  /* nome sempre nuovo: il servizio di stampa di Android non deve leggere un file che sto riscrivendo */
+  const d=new Date(),tm=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join('');
+  const uname=String(name).replace(/(\.[^.]+)?$/,'-'+tm+'$1');
+  const w=await P.Filesystem.writeFile({path:uname,data,directory:'CACHE'});
+  try{await P.Share.share({title:uname,files:[w.uri],dialogTitle:'Invia o salva'})}catch(e){if(!/cancel/i.test(String(e&&e.message||e)))throw e}
   return true;
 }
 function saveBlob(name,blob){
